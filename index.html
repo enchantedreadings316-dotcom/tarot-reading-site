@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Three-Card Tarot Reading | Brittany Hughley</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <meta name="description" content="Get a Past–Present–Future three-card tarot reading with secure checkout." />
+</head>
+<body>
+  <header class="site-header">
+    <h1>Three‑Card Tarot Reading</h1>
+    <p class="tagline">Past • Present • Future — quick clarity in minutes</p>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="panel">
+        <h2>How it works</h2>
+        <ol>
+          <li>Click <strong>Pay & Reveal</strong> to complete secure checkout.</li>
+          <li>After payment, you'll be redirected to the Reading page.</li>
+          <li>Tap the deck to draw <strong>three cards</strong> — Past, Present, and Future.</li>
+        </ol>
+        <p class="note">This quick spread is one of the most widely used layouts in tarot for insight and reflection.†</p>
+      </div>
+      <div class="panel checkout">
+        <h2>Pay & Reveal</h2>
+        <p class="price">$15.00 • One reading</p>
+        <div id="paypal-message" style="margin-top:8px;"></div>
+        <script>
+          if (window.paypal && paypal.Messages) {
+            paypal.Messages({ amount: 15.00, placement: 'product', style: { layout: 'text' } }).render('#paypal-message');
+          }
+        </script>
+
+        <!-- Stripe options (optional) -->
+        <a class="btn primary" id="stripe-payment-link" href="YOUR_STRIPE_PAYMENT_LINK_URL" rel="nofollow">Pay with Stripe</a>
+        <div class="divider"><span>or</span></div>
+        <button class="btn ghost" id="checkout-btn">Pay with Stripe (Checkout)</button>
+        <p class="small">You'll be redirected to Stripe's hosted checkout page.</p>
+
+        <div class="divider"><span>or</span></div>
+
+        <!-- PayPal Smart Buttons with Venmo + Pay Later enabled -->
+        <div id="paypal-button-container"></div>
+        <script src="https://www.paypal.com/sdk/js?client-id=YOUR_PAYPAL_CLIENT_ID&currency=USD&enable-funding=venmo,paylater"></script>
+        <script>
+          if (window.paypal) {
+            paypal.Buttons({
+              createOrder: function() {
+                return fetch('/.netlify/functions/paypal-create-order', { method: 'POST' })
+                  .then(function(res){ return res.json(); })
+                  .then(function(order){ return order.id; });
+              },
+              onApprove: function(data) {
+                return fetch('/.netlify/functions/paypal-capture-order', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ orderID: data.orderID })
+                })
+                .then(function(res){ return res.json(); })
+                .then(function(result){
+                  if (result.status === 'COMPLETED') {
+                    window.location.href = '/reading.html';
+                  } else {
+                    alert('Payment not completed: ' + (result.status || 'Unknown error'));
+                  }
+                })
+                .catch(function(){ alert('Error capturing payment.'); });
+              },
+              onError: function(err) {
+                console.error('PayPal Buttons error', err);
+                alert('PayPal error. Please try again.');
+              }
+            }).render('#paypal-button-container');
+          }
+        </script>
+      </div>
+    </section>
+
+    <section class="faq">
+      <details>
+        <summary>What is a three‑card reading?</summary>
+        <p>A simple, powerful spread where three cards represent <em>Past</em>, <em>Present</em>, and <em>Future</em>. It’s ideal for fast clarity and reflective guidance.</p>
+      </details>
+      <details>
+        <summary>Will my reading be saved?</summary>
+        <p>You can download your reading as a PDF or screenshot the page for your records.</p>
+      </details>
+      <details>
+        <summary>Refunds</summary>
+        <p>Digital readings are non‑refundable once revealed.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <small>† The Past‑Present‑Future spread is a standard tarot layout recognized across many guides. This site provides spiritual entertainment and is not a substitute for professional advice.</small>
+  </footer>
+
+  <script>
+    // Programmatic Stripe Checkout (requires Netlify function configured)
+    document.getElementById('checkout-btn').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/.netlify/functions/create-checkout-session', { method: 'POST' });
+        const data = await res.json();
+        if (data.url) {
+          window.location.href = data.url; // Redirect to hosted Checkout
+        } else {
+          alert('Checkout unavailable. Configure Stripe keys first.');
+        }
+      } catch (e) {
+        alert('Error starting checkout.');
+      }
+    });
+  </script>
+</body>
+</html>

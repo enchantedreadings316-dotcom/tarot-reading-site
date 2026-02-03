@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your Three‑Card Reading</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <meta name="description" content="Reveal your Past–Present–Future tarot reading." />
+</head>
+<body>
+  <header class="site-header">
+    <h1>Your Three‑Card Reading</h1>
+    <p class="tagline">Tap the deck to draw three cards</p>
+  </header>
+
+  <main class="container">
+    <section class="reading">
+      <div class="deck" id="deck">🔮 Tap to shuffle & draw</div>
+      <div class="spread" id="spread"></div>
+      <div class="actions">
+        <button class="btn" id="draw-again">Draw Again</button>
+        <button class="btn ghost" id="download">Download PDF</button>
+      </div>
+    </section>
+
+    <section class="legend">
+      <div class="legend-item"><strong>1. Past</strong> — roots, patterns, prior influences</div>
+      <div class="legend-item"><strong>2. Present</strong> — current energy, focus now</div>
+      <div class="legend-item"><strong>3. Future</strong> — likely trajectory if nothing changes</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <small>For inspiration and guidance. Not medical, legal, or financial advice.</small>
+  </footer>
+
+  <script src="assets/js/reading.js"></script>
+</body>
+</html>
